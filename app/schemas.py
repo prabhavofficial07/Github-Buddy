@@ -32,9 +32,7 @@ class UrlValidator(BaseModel):
 
         CheckSpecial(check_char[0])    
         CheckSpecial(check_char[1])
-
-        # checking the slash  
- 
+   
         return value
     
 
