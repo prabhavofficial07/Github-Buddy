@@ -1,7 +1,7 @@
 from pydantic import BaseModel,Field,field_validator
 
 # https://github.com/sunpy/sunpy
-class Url(BaseModel):
+class UrlValidator(BaseModel):
     url:str =Field(...,min_length=10)
 
     @field_validator('url')

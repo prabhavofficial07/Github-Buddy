@@ -5,7 +5,7 @@ from app.schemas import Url
 router = APIRouter()
 
 @router.get('/issues/stats')
-def showIssues(url_:Url=Query(...)):
+def showIssues(url_:UrlValidator=Query(...)):
     url = url_.url
     #Owner And repo extarctor froma url 
     path = urlparse(url).path
