@@ -145,6 +145,7 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const out = $("out");
+  if (location.protocol.startsWith("http")) $("api").value = location.origin;
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);

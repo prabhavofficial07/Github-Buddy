@@ -1,16 +1,12 @@
 from fastapi import FastAPI
-from app.routes import router
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
+from app.routes import router
 
 app = FastAPI()
 
-
-"""
-FrontEnd Connection via CORS
-
-"""
-
+# Frontend connection via CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -20,7 +16,5 @@ app.add_middleware(
 
 app.include_router(router)
 
-#home page and conneting the APIs
-@app.get('/')
-def home():
-    return{"message":"Welcome To Github-Buddy"}
+# Must stay last: it serves frontend/index.html at "/"
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
