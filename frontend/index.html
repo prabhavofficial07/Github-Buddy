@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Buddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F2F5F3;
+    --surface: #FFFFFF;
+    --ink: #14201B;
+    --muted: #55655E;
+    --line: #D3DCD7;
+    --green: #1E7A55;
+    --green-dark: #0F4D35;
+    --warn: #9A3412;
+    --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  h1 { font-size: 2.4rem; line-height: 1.1; font-weight: 800; margin: 0 0 .5rem; letter-spacing: -0.02em; }
+  .lede { color: var(--muted); margin: 0 0 2rem; max-width: 34rem; }
+
+  label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .3rem; }
+  input {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    padding: .65rem .75rem;
+  }
+  input:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+  }
+  .repo { margin-bottom: 1rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+  .field-label { flex: 1 1 12rem; }
+  .field-limit { flex: 0 0 6rem; }
+
+  button {
+    font: inherit;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: .65rem 1.1rem;
+    cursor: pointer;
+    border: 1.5px solid var(--green);
+  }
+  button.primary { background: var(--green); color: #fff; }
+  button.primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+  button.secondary { background: transparent; color: var(--green-dark); }
+  button.secondary:hover { background: #E3EDE8; }
+  button:disabled { opacity: .55; cursor: progress; }
+
+  .panel { border-top: 1.5px solid var(--line); margin-top: 1.75rem; padding-top: 1.25rem; }
+  .panel h2 { font-size: 1.05rem; margin: 0 0 .75rem; }
+
+  details { margin-top: 1.5rem; color: var(--muted); font-size: .9rem; }
+  summary { cursor: pointer; width: fit-content; }
+  details input { margin-top: .5rem; max-width: 22rem; }
+
+  #out { margin-top: 2rem; min-height: 4rem; }
+
+  .total { font-size: 3.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+  .total small { font-size: 1rem; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: .4rem; }
+
+  .bar { display: flex; height: 1.4rem; margin: 1rem 0 .75rem; border-radius: 4px; overflow: hidden; background: var(--line); }
+  .bar .free { background: var(--green); }
+  .bar .taken {
+    background: repeating-linear-gradient(135deg, #AEBBB5 0 6px, #C9D3CE 6px 12px);
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; color: var(--muted); font-size: .95rem; }
+  .legend strong { color: var(--ink); }
+  .swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; vertical-align: -1px; }
+  .swatch.free { background: var(--green); }
+  .swatch.taken { background: repeating-linear-gradient(135deg, #AEBBB5 0 3px, #C9D3CE 3px 6px); }
+
+  ul.issues { list-style: none; margin: 0; padding: 0; }
+  ul.issues li { padding: .8rem 0; border-bottom: 1px solid var(--line); display: flex; gap: .9rem; }
+  ul.issues .num { color: var(--muted); min-width: 3.8rem; font-variant-numeric: tabular-nums; }
+  ul.issues a { color: var(--ink); font-weight: 600; text-decoration-color: var(--green); text-underline-offset: 3px; }
+  ul.issues a:hover { color: var(--green-dark); }
+  .count { color: var(--muted); margin: 0 0 .5rem; }
+
+  .message { color: var(--muted); }
+  .error { border-left: 4px solid var(--warn); padding: .4rem 0 .4rem .9rem; color: var(--warn); font-weight: 600; }
+
+  @media (max-width: 30rem) {
+    h1 { font-size: 1.9rem; }
+    .total { font-size: 2.6rem; }
+    .field-limit { flex: 1 1 6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>GitHub Buddy</h1>
+  <p class="lede">Paste a repository to see how many of its open issues are still unclaimed, or find issues to start with.</p>
+
+  <form id="form" novalidate>
+    <div class="repo">
+      <label for="repo">Repository</label>
+      <input id="repo" type="text" placeholder="github.com/sympy/sympy" autocomplete="off" spellcheck="false">
+    </div>
+    <button id="stats" class="primary" type="submit">Get issue stats</button>
+
+    <div class="panel">
+      <h2>Find issues by label</h2>
+      <div class="actions">
+        <div class="field-label">
+          <label for="label">Label</label>
+          <input id="label" type="text" value="good first issue" autocomplete="off">
+        </div>
+        <div class="field-limit">
+          <label for="limit">Show up to</label>
+          <input id="limit" type="number" min="1" max="100" value="20">
+        </div>
+        <button id="find" class="secondary" type="button">Find issues</button>
+      </div>
+    </div>
+  </form>
+
+  <details>
+    <summary>API address</summary>
+    <input id="api" type="text" value="http://127.0.0.1:8000" aria-label="API address" spellcheck="false">
+  </details>
+
+  <section id="out" aria-live="polite"></section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const out = $("out");
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function show(...nodes) {
+    out.replaceChildren(...nodes);
+  }
+
+  function showError(text) {
+    show(el("p", "error", text));
+  }
+
+  function explain(body, status) {
+    const d = body && body.detail;
+    if (typeof d === "string") return d;
+    if (Array.isArray(d) && d.length) {
+      return d.map((x) => String(x.msg || "").replace(/^Value error,\s*/, "")).join(". ");
+    }
+    return "The request failed (status " + status + ").";
+  }
+
+  async function callApi(path, params) {
+    const base = $("api").value.trim().replace(/\/+$/, "");
+    let res;
+    try {
+      const url = new URL(base + path);
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+      res = await fetch(url);
+    } catch (e) {
+      throw new Error(
+        "Can’t reach the API at " + base + ". Check that uvicorn is running and that CORS is enabled in main.py."
+      );
+    }
+    let body = null;
+    try { body = await res.json(); } catch (e) { /* not JSON */ }
+    if (!res.ok) throw new Error(explain(body, res.status));
+    return body;
+  }
+
+  function busy(button, on, idleText) {
+    button.disabled = on;
+    button.textContent = on ? "Loading…" : idleText;
+  }
+
+  function repoValue() {
+    const v = $("repo").value.trim();
+    if (!v) {
+      showError("Enter a repository, like github.com/sympy/sympy.");
+      $("repo").focus();
+    }
+    return v;
+  }
+
+  function renderStats(data) {
+    const total = data["Total Issues"];
+    const linked = data["Issues with a linked PR"];
+    const pct = data["Percent Of unclaimed issues"];
+
+    if (!total) {
+      show(el("p", "message", "This repository has no open issues."));
+      return;
+    }
+    const free = total - linked;
+
+    const big = el("div", "total", String(total));
+    big.appendChild(el("small", "", "open issues"));
+
+    const bar = el("div", "bar");
+    bar.setAttribute("role", "img");
+    bar.setAttribute("aria-label", free + " unclaimed, " + linked + " with a linked pull request");
+    const freeSeg = el("span", "free");
+    freeSeg.style.width = (free / total) * 100 + "%";
+    const takenSeg = el("span", "taken");
+    takenSeg.style.width = (linked / total) * 100 + "%";
+    bar.append(freeSeg, takenSeg);
+
+    const legend = el("div", "legend");
+    const a = el("span");
+    a.append(el("span", "swatch free"), el("strong", "", String(free)), document.createTextNode(" unclaimed (" + pct + ")"));
+    const b = el("span");
+    b.append(el("span", "swatch taken"), el("strong", "", String(linked)), document.createTextNode(" with a linked pull request"));
+    legend.append(a, b);
+
+    show(big, bar, legend);
+  }
+
+  function renderIssues(data) {
+    if (!Array.isArray(data) || data.length === 0) {
+      const msg = (data && data.message) || "No open issues found with this label.";
+      show(
+        el("p", "message", msg),
+        el("p", "message", "Label names must match the repository’s exactly. Some use “good-first-issue” or “Easy to Fix”.")
+      );
+      return;
+    }
+    const list = el("ul", "issues");
+    data.forEach((issue) => {
+      const li = el("li");
+      li.appendChild(el("span", "num", "#" + issue.number));
+      const link = el("a", "", issue.title);
+      link.href = issue.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      li.appendChild(link);
+      list.appendChild(li);
+    });
+    show(el("p", "count", data.length + " open " + (data.length === 1 ? "issue" : "issues")), list);
+  }
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const repo = repoValue();
+    if (!repo) return;
+    const btn = $("stats");
+    busy(btn, true);
+    try {
+      renderStats(await callApi("/issues/stats", { url: repo }));
+    } catch (err) {
+      showError(err.message);
+    }
+    busy(btn, false, "Get issue stats");
+  });
+
+  $("find").addEventListener("click", async () => {
+    const repo = repoValue();
+    if (!repo) return;
+    const label = $("label").value.trim() || "good first issue";
+    const limit = Math.min(100, Math.max(1, parseInt($("limit").value, 10) || 20));
+    const btn = $("find");
+    busy(btn, true);
+    try {
+      renderIssues(await callApi("/issue/label", { repo_url: repo, label: label, limit: limit }));
+    } catch (err) {
+      showError(err.message);
+    }
+    busy(btn, false, "Find issues");
+  });
+</script>
+</body>
+</html>
