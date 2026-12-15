@@ -11,10 +11,11 @@ A small FastAPI service that shows the state of a repository's open issues and h
 - List open issues by label (default: `good first issue`)
 - Validate repository URLs before calling GitHub
 - Return clear errors for rate limits, timeouts and missing repositories
+- Simple web interface for both endpoints
 
 ## Tech Stack
 
-Python, FastAPI, Pydantic, HTTPX, Uvicorn
+Python, FastAPI, Pydantic, HTTPX, Uvicorn, HTML, CSS, JavaScript
 
 ## Getting Started
 
@@ -54,6 +55,15 @@ uvicorn app.main:app --reload
 ```
 
 Open the interactive API docs at <http://127.0.0.1:8000/docs>.
+
+## Frontend
+
+A simple page built with plain HTML, CSS and JavaScript is in `frontend/index.html`.
+
+1. Start the API with `uvicorn app.main:app --reload`
+2. Open `frontend/index.html` in your browser
+
+The API allows requests from the page through CORS (configured in `app/main.py`). If the API runs somewhere else, change the address under "API address" on the page.
 
 ## API Reference
 
@@ -130,6 +140,8 @@ app/
 ├── routes.py     # API endpoints
 ├── schemas.py    # URL validation
 └── _github.py    # GitHub API calls
+frontend/
+└── index.html    # Simple web interface
 ```
 
 ## Limitations
@@ -143,6 +155,5 @@ app/
 - [ ] Rate limiter
 - [ ] Automated tests
 - [ ] Caching
-- [ ] Basic frontend
 - [ ] Free deployment
 - [ ] Accept any GitHub link related to a repository
